@@ -4,11 +4,14 @@ import { LogOut, Users, Calendar, UserPlus, Upload, Plus, Loader2, Pencil, Trash
 import * as XLSX from 'xlsx'
 import { supabase } from '../lib/supabaseClient'
 import { sendApprovalEmail } from '../lib/emailjsClient'
+import { listPosterUrls, uploadPosterFile, deletePosterFile } from '../lib/posterStorage'
+import PosterLightbox from '../Components/PosterLightbox'
 
 const TABS = [
   { id: 'registrations', label: 'Registrations', icon: Users },
   { id: 'joinRequests', label: 'Join Requests', icon: UserPlus },
   { id: 'events', label: 'Events', icon: Calendar },
+  { id: 'pastEvents', label: 'Past Events', icon: Upload },
   { id: 'members', label: 'Community Members', icon: UserPlus },
 ]
 
@@ -24,23 +27,23 @@ const AdminDashboard = ({ onLogout }) => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+      <div className="flex flex-col gap-2 border-b border-gray-200 bg-white px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <h1 className="text-lg font-bold text-gray-900">VedaCraft Admin</h1>
         <button
           onClick={onLogout}
-          className="flex items-center gap-2 text-sm text-gray-600 hover:text-red-600 transition-colors"
+          className="flex items-center gap-2 text-sm text-gray-600 transition-colors hover:text-red-600"
         >
           <LogOut size={16} /> Log out
         </button>
       </div>
 
-      <div className="max-w-6xl mx-auto px-6 py-8">
-        <div className="flex gap-2 mb-8 border-b border-gray-200">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <div className="mb-6 flex gap-2 overflow-x-auto border-b border-gray-200 pb-2 sm:mb-8 sm:pb-0">
           {TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               onClick={() => setActiveTab(id)}
-              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors ${
+              className={`flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors sm:px-4 sm:py-3 ${
                 activeTab === id
                   ? 'border-yellow-400 text-gray-900'
                   : 'border-transparent text-gray-500 hover:text-gray-700'
@@ -54,6 +57,7 @@ const AdminDashboard = ({ onLogout }) => {
         {activeTab === 'registrations' && <RegistrationsTab />}
         {activeTab === 'joinRequests' && <JoinRequestsTab />}
         {activeTab === 'events' && <EventsTab />}
+        {activeTab === 'pastEvents' && <PastEventsAdminTab />}
         {activeTab === 'members' && <MembersTab />}
       </div>
     </div>
@@ -126,19 +130,19 @@ const RegistrationsTab = () => {
   if (registrations.length === 0) return <p className="text-sm text-gray-400">No registrations yet.</p>
 
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-      <div className="overflow-x-auto">
+    <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <div className="hidden overflow-x-auto md:block">
         <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-500 text-xs uppercase">
+          <thead className="bg-gray-50 text-xs uppercase text-gray-500">
             <tr>
-              <th className="text-left px-4 py-3">Name</th>
-              <th className="text-left px-4 py-3">Email</th>
-              <th className="text-left px-4 py-3">Phone</th>
-              <th className="text-left px-4 py-3">Event</th>
-              <th className="text-left px-4 py-3">District</th>
-              <th className="text-left px-4 py-3">Business</th>
-              <th className="text-left px-4 py-3">Registered</th>
-              <th className="text-left px-4 py-3"></th>
+              <th className="px-4 py-3 text-left">Name</th>
+              <th className="px-4 py-3 text-left">Email</th>
+              <th className="px-4 py-3 text-left">Phone</th>
+              <th className="px-4 py-3 text-left">Event</th>
+              <th className="px-4 py-3 text-left">District</th>
+              <th className="px-4 py-3 text-left">Business</th>
+              <th className="px-4 py-3 text-left">Registered</th>
+              <th className="px-4 py-3 text-left"></th>
             </tr>
           </thead>
           <tbody>
@@ -150,7 +154,7 @@ const RegistrationsTab = () => {
                 <td className="px-4 py-3 text-gray-600">{r.events?.title ?? '—'}</td>
                 <td className="px-4 py-3 text-gray-600">{r.district || '—'}</td>
                 <td className="px-4 py-3 text-gray-600">{r.business_name || r.business_category || '—'}</td>
-                <td className="px-4 py-3 text-gray-400 text-xs">
+                <td className="px-4 py-3 text-xs text-gray-400">
                   {new Date(r.created_at).toLocaleDateString()}
                 </td>
                 <td className="px-4 py-3">
@@ -160,6 +164,41 @@ const RegistrationsTab = () => {
             ))}
           </tbody>
         </table>
+      </div>
+
+      <div className="divide-y divide-gray-100 md:hidden">
+        {registrations.map((r) => (
+          <div key={r.id} className="p-4">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <p className="font-semibold text-gray-800">{r.name}</p>
+                <p className="text-xs text-gray-500">{r.email}</p>
+              </div>
+              <ConfirmDeleteButton onConfirm={() => handleDelete(r.id)} />
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-600">
+              <div>
+                <span className="block text-[10px] uppercase tracking-wide text-gray-400">Phone</span>
+                {r.phone || '—'}
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase tracking-wide text-gray-400">Event</span>
+                {r.events?.title ?? '—'}
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase tracking-wide text-gray-400">District</span>
+                {r.district || '—'}
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase tracking-wide text-gray-400">Business</span>
+                {r.business_name || r.business_category || '—'}
+              </div>
+            </div>
+            <p className="mt-3 text-[11px] text-gray-400">
+              Registered {new Date(r.created_at).toLocaleDateString()}
+            </p>
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -273,11 +312,11 @@ const JoinRequestsTab = () => {
               <p className="text-xs text-gray-500">{r.phone || '—'} · {r.city || '—'}</p>
               <p className="text-xs text-gray-400 mt-1">{r.business_type || '—'}</p>
 
-              <div className="flex items-center gap-2 mt-3">
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => handleApprove(r)}
                   disabled={processingId === r.id}
-                  className="flex items-center gap-1 bg-green-600 hover:bg-green-700 disabled:opacity-60 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
+                  className="flex items-center gap-1 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-green-700 disabled:opacity-60"
                 >
                   <Check size={13} /> Approve
                 </button>
@@ -402,11 +441,11 @@ const EventsTab = () => {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-4">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h2 className="text-lg font-semibold text-gray-900">Events</h2>
         <button
           onClick={() => (showForm ? setShowForm(false) : openCreateForm())}
-          className="flex items-center gap-2 bg-yellow-400 hover:bg-yellow-500 text-gray-900 text-sm font-semibold px-4 py-2 rounded-lg transition-colors"
+          className="flex items-center justify-center gap-2 rounded-lg bg-yellow-400 px-4 py-2 text-sm font-semibold text-gray-900 transition-colors hover:bg-yellow-500"
         >
           <Plus size={16} /> {showForm ? 'Cancel' : 'New Event'}
         </button>
@@ -492,7 +531,7 @@ const EventsTab = () => {
       {loading ? (
         <p className="text-sm text-gray-400">Loading events...</p>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((e) => (
             <div key={e.id} className="bg-white rounded-xl border border-gray-200 p-4">
               <div className="flex items-start justify-between">
@@ -509,6 +548,159 @@ const EventsTab = () => {
             </div>
           ))}
         </div>
+      )}
+    </div>
+  )
+}
+
+const PastEventsAdminTab = () => {
+  const [posters, setPosters] = useState([])
+  const [files, setFiles] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState({ done: 0, total: 0 })
+  const [error, setError] = useState('')
+  const [success, setSuccess] = useState('')
+  const [activePosterIndex, setActivePosterIndex] = useState(null)
+
+  const loadPosters = async () => {
+    setLoading(true)
+    const { data, error } = await listPosterUrls()
+    if (error) {
+      setError(error.message)
+      setPosters([])
+    } else {
+      setPosters(data || [])
+    }
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    loadPosters()
+  }, [])
+
+  const handleFileChange = (event) => {
+    setFiles(Array.from(event.target.files || []))
+  }
+
+  const handleUpload = async (event) => {
+    event.preventDefault()
+    if (files.length === 0) {
+      setError('Please select at least one file.')
+      return
+    }
+
+    setSaving(true)
+    setError('')
+    setSuccess('')
+    setUploadProgress({ done: 0, total: files.length })
+
+    const uploaded = []
+    const failed = []
+
+    for (const file of files) {
+      const { data, error } = await uploadPosterFile(file)
+      if (error) {
+        failed.push({ name: file.name, message: error.message })
+      } else {
+        uploaded.push(data)
+      }
+      setUploadProgress((prev) => ({ ...prev, done: prev.done + 1 }))
+    }
+
+    setSaving(false)
+    setPosters((prev) => [...uploaded, ...prev])
+    setFiles([])
+
+    if (failed.length > 0) {
+      setError(`${failed.length} file(s) failed to upload: ${failed.map((f) => f.name).join(', ')}`)
+    }
+    if (uploaded.length > 0) {
+      setSuccess(`${uploaded.length} poster(s) uploaded successfully.`)
+    }
+  }
+
+  const handleDelete = async (poster) => {
+    const confirmDelete = window.confirm('Remove this poster from storage?')
+    if (!confirmDelete) return
+
+    const { error } = await deletePosterFile(poster.id)
+    if (error) {
+      setError(error.message)
+      return
+    }
+
+    setPosters((prev) => prev.filter((item) => item.id !== poster.id))
+  }
+
+  return (
+    <div>
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h2 className="text-lg font-semibold text-gray-900">Past Events Posters</h2>
+          <p className="text-sm text-gray-500">Upload posters directly to Supabase storage and manage the public gallery here.</p>
+        </div>
+      </div>
+
+      <form onSubmit={handleUpload} className="mb-6 rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
+        <label className="mb-2 block text-sm font-semibold text-gray-700">Upload poster file(s)</label>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleFileChange}
+            className="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-yellow-400"
+          />
+          <button
+            type="submit"
+            disabled={saving}
+            className="rounded-lg bg-yellow-400 px-4 py-2.5 text-sm font-semibold text-gray-900 transition hover:bg-yellow-500 disabled:opacity-60"
+          >
+            {saving
+              ? `Uploading ${uploadProgress.done}/${uploadProgress.total}...`
+              : files.length > 0
+              ? `Upload ${files.length} Poster(s)`
+              : 'Upload Poster(s)'}
+          </button>
+        </div>
+        {files.length > 0 && !saving && (
+          <p className="mt-2 text-xs text-gray-500">{files.length} file(s) selected</p>
+        )}
+        {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+        {success && <p className="mt-3 text-sm text-green-600">{success}</p>}
+      </form>
+
+      {loading ? (
+        <p className="text-sm text-gray-500">Loading posters...</p>
+      ) : posters.length === 0 ? (
+        <p className="text-sm text-gray-500">No posters uploaded yet.</p>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {posters.map((poster, index) => (
+            <div key={poster.id} className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+              <button type="button" onClick={() => setActivePosterIndex(index)} className="block w-full text-left">
+                <img src={poster.image} alt="Event poster" className="h-56 w-full object-cover" />
+              </button>
+              <div className="p-4">
+                <button
+                  onClick={() => handleDelete(poster)}
+                  className="rounded-full border border-red-200 px-3 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                >
+                  Remove
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {activePosterIndex !== null && (
+        <PosterLightbox
+          posters={posters}
+          initialIndex={activePosterIndex}
+          onClose={() => setActivePosterIndex(null)}
+        />
       )}
     </div>
   )
@@ -662,9 +854,9 @@ const MembersTab = () => {
     <div>
       <h2 className="text-lg font-semibold text-gray-900 mb-4">Community Members</h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+      <div className="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Manual add / edit form */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5">
+        <div className="rounded-xl border border-gray-200 bg-white p-4 sm:p-5">
           <p className="text-sm font-semibold text-gray-800 mb-4 flex items-center gap-2">
             <UserPlus size={16} /> {editingId ? 'Edit Member' : 'Add Manually'}
           </p>
@@ -801,7 +993,7 @@ const MembersTab = () => {
       {loading ? (
         <p className="text-sm text-gray-400">Loading...</p>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {members.map((m) => (
             <div key={m.id} className="bg-white rounded-xl border border-gray-200 p-3">
               <div className="flex items-start justify-between">

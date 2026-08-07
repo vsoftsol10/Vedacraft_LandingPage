@@ -7,7 +7,7 @@ import PrivacyPolicy from "./Pages/PrivacyPolicy"
 import RefundPolicy from "./Pages/RefundPolicy"
 import TermsAndConditions from "./Pages/TermsAndConditions"
 import ScrollToTop from "./Components/ScrollToTop"
-
+import PastEventsPage from "./Pages/PastEventsPage"
 
 function App() {
   return (
@@ -17,6 +17,7 @@ function App() {
           <ScrollToTop />
           <Routes>
             <Route path="/" element={<VedaCraft />} />
+            <Route path="/past-events" element={<PastEventsPage />} />
             <Route path="/superadmin" element={<SuperAdmin />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/refund" element={<RefundPolicy />} />

@@ -100,6 +100,12 @@ nav: {
       ],
       registerButton: 'Register',
     },
+    pastEvents: {
+      eyebrow: 'Past Events',
+      heading: 'Moments from our past community events',
+      description: 'A glimpse of the workshops, exhibitions, and gatherings that shaped our journey.',
+      cta: 'View all posters',
+    },
     form: {
       heading: 'Ready to be a part of the movement ?',
       description: 'Join Vedacraft today and be part of a strong community of women building a better tomorrow.',
@@ -220,6 +226,12 @@ nav: {
         { tag: 'வக்காலத்து', title: 'டிஜிட்டல் விற்பனை பயிலரங்கு', date: 'ஆக 24, 2026', location: 'மதுரை, தமிழ்நாடு' },
       ],
       registerButton: 'பதிவு செய்யவும்',
+    },
+    pastEvents: {
+      eyebrow: 'கடந்த நிகழ்வுகள்',
+      heading: 'எங்கள் கடந்தகால சமூக நிகழ்வுகளின் நினைவுகள்',
+      description: 'எங்கள் பயணத்தை வடிவமைத்த பட்டறைகள், கண்காட்சிகள் மற்றும் கூட்டங்களின் சுருக்கம்.',
+      cta: 'எல்லா postar-களையும் காண்க',
     },
     form: {
       heading: 'சமூகத்தின் ஒரு பகுதியாக தயாரா?',

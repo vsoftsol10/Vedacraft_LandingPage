@@ -9,6 +9,7 @@ import SuccessStory from '../Components/SuccessStory'
 import Form from '../Components/Form'
 import Footer from '../Components/Footer'
 import ScrollToTop from '../Components/ScrollToTop'
+import PastEventPosters from '../Components/PastEventPosters'
 
 const VedaCraft = () => {
   const location = useLocation()
@@ -31,6 +32,7 @@ const VedaCraft = () => {
         <AboutVedaCraft/>
         <WhoCanJoin/>
         <Community/>
+        <PastEventPosters />
         <SuccessStory/>
         <Form/>
         <Footer/>
