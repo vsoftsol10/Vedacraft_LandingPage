@@ -9,7 +9,7 @@ import { useLanguage } from '../Context/LanguageContext'
 const featureIcons = [Users, BookOpen, TrendingUp]
 
 const Hero = () => {
-  const { t } = useLanguage()
+  const { t, language } = useLanguage()
   const [activeSlide, setActiveSlide] = useState(0)
 
   const handleJoinVedacraft = () => {
@@ -23,13 +23,12 @@ const Hero = () => {
   const slides = [
     {
       background: carousel1,
-      heading: (
-        <>
-          {t.hero.slide1.heading[0]}
-          <br />
-          {t.hero.slide1.heading[1]}
-        </>
-      ),
+      heading: t.hero.slide1.heading.map((line, index) => (
+        <React.Fragment key={index}>
+          {index > 0 && <br />}
+          {line}
+        </React.Fragment>
+      )),
       description: t.hero.slide1.description,
       buttonText: t.hero.slide1.button,
       onButtonClick: handleJoinVedacraft,
@@ -68,7 +67,9 @@ const Hero = () => {
   return (
     <section
       id="home"
-      className="relative w-full overflow-hidden border border-gray-200 min-h-[520px] md:min-h-[460px]"
+      className={`relative w-full overflow-hidden border border-gray-200 ${
+        language === 'ta' ? 'min-h-[560px] md:min-h-[500px]' : 'min-h-[520px] md:min-h-[620px]'
+      }`}
     >
       {slides.map((slide, index) => (
         <div
@@ -95,12 +96,24 @@ const Hero = () => {
           {/* Mobile: text spans full width, so use a flat scrim instead of a directional one */}
           <div className="absolute inset-0 md:hidden bg-[#0B1730]/75" />
 
-          <div className="relative z-10 h-full flex flex-col justify-center px-8 md:px-14 py-12 md:py-0">
-            <div className="max-w-md">
-              <h1 className="text-2xl md:text-4xl font-bold leading-tight text-white mb-4">
+          <div
+            className={`relative z-10 h-full flex flex-col justify-center ${
+              language === 'ta' ? 'px-6 sm:px-8 md:px-14 py-8 md:py-0' : 'px-8 md:px-14 py-12 md:py-0'
+            }`}
+          >
+            <div className={language === 'ta' ? 'max-w-md md:max-w-lg' : 'max-w-md'}>
+              <h1
+                className={`font-bold leading-tight text-white mb-4 ${
+                  language === 'ta' ? 'text-xl sm:text-2xl md:text-3xl' : 'text-2xl md:text-4xl'
+                }`}
+              >
                 {slide.heading}
               </h1>
-              <p className="text-sm md:text-base leading-relaxed text-white/85 mb-6">
+              <p
+                className={`leading-relaxed text-white/85 mb-6 ${
+                  language === 'ta' ? 'text-xs sm:text-sm md:text-sm' : 'text-sm md:text-base'
+                }`}
+              >
                 {slide.description}
               </p>
 
