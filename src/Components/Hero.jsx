@@ -68,7 +68,7 @@ const Hero = () => {
     <section
       id="home"
       className={`relative w-full overflow-hidden border border-gray-200 ${
-        language === 'ta' ? 'min-h-[560px] md:min-h-[500px]' : 'min-h-[520px] md:min-h-[620px]'
+        language === 'ta' ? 'min-h-[560px] md:min-h-[500px]' : 'min-h-[520px] md:min-h-[560px]'
       }`}
     >
       {slides.map((slide, index) => (
