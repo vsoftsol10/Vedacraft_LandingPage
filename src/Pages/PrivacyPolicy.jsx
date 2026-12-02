@@ -164,12 +164,12 @@ const PrivacyPolicy = () => {
               </p>
               <div className="rounded-xl border border-gray-200 divide-y divide-gray-100 max-w-md">
                 <a
-                  href="mailto:info@vedacraftscommunity.in"
+                  href="mailto:admin@vedacraftscommunity.in"
                   className="flex items-center justify-between gap-3 px-5 py-4 hover:bg-gray-50 transition-colors group"
                 >
                   <span className="flex items-center gap-3 text-sm text-gray-800">
                     <Mail size={16} className="text-gray-400" />
-                    info@vedacraftscommunity.in
+                    admin@vedacraftscommunity.in
                   </span>
                   <ArrowUpRight size={15} className="text-gray-300 group-hover:text-gray-500 transition-colors" />
                 </a>

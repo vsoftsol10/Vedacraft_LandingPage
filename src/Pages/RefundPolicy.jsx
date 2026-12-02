@@ -176,11 +176,11 @@ const RefundPolicy = () => {
                 For refund requests or questions about this policy, reach out to us directly.
               </p>
               <a
-                href="mailto:info@vedacraftscommunity.in"
+                href="mailto:admin@vedacraftscommunity.in"
                 className="inline-flex items-center gap-3 rounded-xl border border-gray-200 px-5 py-4 text-sm text-gray-800 hover:bg-gray-50 transition-colors max-w-md"
               >
                 <Mail size={16} className="text-gray-400" />
-                info@vedacraftscommunity.in
+                admin@vedacraftscommunity.in
               </a>
             </Section>
           </div>

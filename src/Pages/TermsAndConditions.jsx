@@ -171,11 +171,11 @@ const TermsAndConditions = () => {
 
           <div className="mt-16 pt-8 border-t border-gray-200">
             <a
-              href="mailto:info@vedacraftscommunity.in"
+              href="mailto:admin@vedacraftscommunity.in"
               className="inline-flex items-center gap-3 rounded-xl border border-gray-200 px-5 py-4 text-sm text-gray-800 hover:bg-gray-50 transition-colors"
             >
               <Mail size={16} className="text-gray-400" />
-              info@vedacraftscommunity.in
+              admin@vedacraftscommunity.in
             </a>
           </div>
 

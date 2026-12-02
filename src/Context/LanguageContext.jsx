@@ -41,6 +41,18 @@ nav: {
           { title: 'Grow', text: 'Expand your business and reach more customers.' },
         ],
       },
+      slide3: {
+        heading: 'Sustainable Business Growth',
+        description:
+          'Build a thriving business while making a positive impact on your community and the environment',
+        button: 'Join Vedacraft',
+      },
+      slide4: {
+        heading: 'Together We Rise',
+        description:
+          'Connect with hundreds of women entrepreneurs and discover endless possibilities for collaboration and growth',
+        button: 'Explore Community',
+      },
     },
     about: {
       label: 'About Vedacraft',
@@ -167,6 +179,16 @@ nav: {
           { title: 'கற்போம்', text: 'புதிய திறன்கள் பெறுங்கள்' },
           { title: 'வளர்ச்சி', text: 'தொழிலை விரிவாக்குங்கள்' },
         ],
+      },
+      slide3: {
+        heading: 'நிலையான வணிக வளர்ச்சி',
+        description: 'உங்கள் சமூகம் மற்றும் சுற்றுச்சூழலில் ஒரு நேர்மறையான தாக்கம் ஏற்படுத்தும் போது ஒரு செழிப்பான தொழிலை உருவாக்குங்கள்',
+        button: 'வேதகிராஃப்ட்டில் சேரவும்',
+      },
+      slide4: {
+        heading: 'ஒன்றாக நாம் உயரோம்',
+        description: 'நூற்றுக்கணக்கான பெண் தொழில்முனைவோர்களுடன் இணையவும் மற்றும் ஒத்துழைப்பு மற்றும் வளர்ச்சியின் எல்லையற்ற வாய்ப்புகளை கண்டுபிடிக்கவும்',
+        button: 'சமூகத்தை ஆராயுங்கள்',
       },
     },
     about: {

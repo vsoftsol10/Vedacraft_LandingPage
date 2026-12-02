@@ -1,16 +1,12 @@
 import React, { useState, useEffect } from 'react'
 import { ArrowRight, Users, BookOpen, TrendingUp } from 'lucide-react'
-import carousel1 from '../assets/hero1.jpeg'
+import carousel1 from '../assets/hero1.jpg'
 import heroimage2 from '../assets/hero2.jpeg'
+import hero3 from '../assets/hero3.jpg'
+import hero4 from '../assets/hero6.jpg'
 import { useLanguage } from '../Context/LanguageContext'
 
 const featureIcons = [Users, BookOpen, TrendingUp]
-
-// Design tokens
-// Scrim   : #0B1730 -> transparent, left to right (guarantees contrast for
-//           the copy regardless of what the photo underneath looks like)
-// Accent  : #F2B705 (gold — CTA + active dot only)
-// Copy    : always white on the scrim, so both slides read the same way
 
 const Hero = () => {
   const { t } = useLanguage()
@@ -44,6 +40,20 @@ const Hero = () => {
       description: t.hero.slide2.description,
       buttonText: t.hero.slide2.button,
       features: t.hero.slide2.features.map((f, i) => ({ ...f, icon: featureIcons[i] })),
+      onButtonClick: handleExploreCommunity,
+    },
+    {
+      background: hero3,
+      heading: t.hero.slide3.heading,
+      description: t.hero.slide3.description,
+      buttonText: t.hero.slide3.button,
+      onButtonClick: handleJoinVedacraft,
+    },
+    {
+      background: hero4,
+      heading: t.hero.slide4.heading,
+      description: t.hero.slide4.description,
+      buttonText: t.hero.slide4.button,
       onButtonClick: handleExploreCommunity,
     },
   ]
